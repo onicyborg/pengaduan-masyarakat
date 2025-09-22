@@ -25,10 +25,10 @@ class UserController extends Controller
         })->count();
 
         $dataPengaduanBulanan = Auth::user()->pengaduans()
-            ->selectRaw('MONTH(created_at) as month, COUNT(*) as count')
+            ->selectRaw("EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count")
             ->whereYear('created_at', date('Y'))
-            ->groupBy('month')
-            ->orderBy('month')
+            ->groupByRaw("EXTRACT(MONTH FROM created_at)")
+            ->orderByRaw("EXTRACT(MONTH FROM created_at)")
             ->get();
 
         $labels = [];

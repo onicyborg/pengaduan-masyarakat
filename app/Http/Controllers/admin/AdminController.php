@@ -24,10 +24,10 @@ class AdminController extends Controller
 
         $pengaduanPerStatus = Status::withCount('pengaduans')->get();
 
-        $dataPengaduanBulanan = Pengaduan::selectRaw('MONTH(created_at) as month, COUNT(*) as count')
+        $dataPengaduanBulanan = Pengaduan::selectRaw("EXTRACT(MONTH FROM created_at) as month, COUNT(*) as count")
             ->whereYear('created_at', date('Y'))
-            ->groupBy('month')
-            ->orderBy('month')
+            ->groupByRaw("EXTRACT(MONTH FROM created_at)")
+            ->orderByRaw("EXTRACT(MONTH FROM created_at)")
             ->get();
 
         $labels = [];
@@ -66,22 +66,22 @@ class AdminController extends Controller
             'labels' => $labels,
             'data' => $data,
         ];
-        
+
         $averageRating = Pengaduan::avg('rating') ?? 0;
-        
-        $dataRatingBulanan = Pengaduan::select(DB::raw('MONTH(created_at) as month'), DB::raw('AVG(rating) as average_rating'))
+
+        $dataRatingBulanan = Pengaduan::selectRaw("EXTRACT(MONTH FROM created_at) as month, AVG(rating) as average_rating")
             ->whereYear('created_at', date('Y'))
-            ->whereNotNull('rating') 
-            ->groupBy('month')
-            ->orderBy('month')
+            ->whereNotNull('rating')
+            ->groupByRaw("EXTRACT(MONTH FROM created_at)")
+            ->orderByRaw("EXTRACT(MONTH FROM created_at)")
             ->get();
-        
+
         $ratingData = [];
         for ($i = 1; $i <= 12; $i++) {
             $foundRating = false;
             foreach ($dataRatingBulanan as $item) {
                 if ($item->month == $i) {
-                    $ratingData[] = round($item->average_rating, 2); 
+                    $ratingData[] = round($item->average_rating, 2);
                     $foundRating = true;
                     break;
                 }
@@ -92,7 +92,7 @@ class AdminController extends Controller
         }
 
         $ratingChartData = [
-            'labels' => $labels, 
+            'labels' => $labels,
             'data' => $ratingData,
         ];
 
@@ -105,8 +105,8 @@ class AdminController extends Controller
             'pengaduanPerStatus',
             'chartData',
             'recentPengaduans',
-            'averageRating', 
-            'ratingChartData' 
+            'averageRating',
+            'ratingChartData'
         ));
     }
 }

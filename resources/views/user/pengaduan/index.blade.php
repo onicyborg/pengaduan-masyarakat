@@ -71,7 +71,7 @@
                             <textarea class="form-control" id="body" name="body" rows="5" required></textarea>
                         </div>
                         <div class="mb-3">
-                            <label for="attachments" class="form-label">Lampiran (Opsional)</label>
+                            <label for="attachments" class="form-label">Bukti Pengaduan (Opsional)</label>
                             <input type="file" class="form-control" id="attachments" name="attachments[]" multiple>
                         </div>
                         <button type="submit" class="btn btn-primary">Kirim Pengaduan</button>
